@@ -1,3 +1,5 @@
+using BlogApi.Data;
+using Microsoft.EntityFrameworkCore;
 using BlogApi.Services;
 using BlogApi.Endpoints;
 using BlogApi.Errors;
@@ -5,6 +7,9 @@ using Scalar.AspNetCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Register services as singletons.
 // The services use in-memory storage, so they must share

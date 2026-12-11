@@ -9,4 +9,5 @@ public class User
     public string Email { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+    public ICollection<Post> Posts { get; set; } = new List<Post>();
 }

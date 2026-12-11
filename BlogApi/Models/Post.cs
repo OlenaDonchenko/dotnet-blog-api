@@ -12,4 +12,9 @@ public class Post
     public string Content { get; set; } = string.Empty;
 
     public DateTimeOffset PublishedAt { get; set; }
+    public User User { get; set; } = null!;
+
+    public Guid CategoryId { get; set; }
+
+    public Category Category { get; set; } = null!;
 }
