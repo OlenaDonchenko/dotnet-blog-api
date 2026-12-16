@@ -17,10 +17,44 @@ public class PostService : IPostService
         _db = db;
     }
 
-    public async Task<IReadOnlyList<PostResponseDto>> GetAllAsync()
+    public async Task<IReadOnlyList<PostResponseDto>> GetAllAsync(
+    PostFilterDto? filter = null)
     {
-        return await _db.Posts
-            .AsNoTracking()
+        var query = _db.Posts.AsNoTracking();
+
+        if (filter?.CategoryId is Guid categoryId)
+        {
+            query = query.Where(post => post.CategoryId == categoryId);
+        }
+
+        if (filter?.From is DateOnly from &&
+            filter?.To is DateOnly to &&
+            from > to)
+        {
+            throw new ValidationException(
+                "From",
+                "The start date must not be after the end date.");
+        }
+
+        if (filter?.From is DateOnly fromDate)
+        {
+            var startDate = new DateTimeOffset(
+                fromDate.ToDateTime(TimeOnly.MinValue),
+                TimeSpan.Zero);
+
+            query = query.Where(post => post.PublishedAt >= startDate);
+        }
+
+        if (filter?.To is DateOnly toDate)
+        {
+            var endDate = new DateTimeOffset(
+                toDate.ToDateTime(TimeOnly.MaxValue),
+                TimeSpan.Zero);
+
+            query = query.Where(post => post.PublishedAt <= endDate);
+        }
+
+        return await query
             .OrderByDescending(post => post.PublishedAt)
             .Select(post => new PostResponseDto(
                 post.Id,

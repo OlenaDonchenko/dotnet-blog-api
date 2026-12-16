@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using BlogApi.Filters;
 using BlogApi.Dtos.Posts;
 using BlogApi.Services;
@@ -16,7 +17,8 @@ public static class PostEndpoints
 
         group.MapGet("/", GetAllAsync)
             .WithName("GetAllPosts")
-            .WithSummary("List all posts");
+            .WithSummary("List all posts with optional filters")
+            .ProducesValidationProblem();
 
         group.MapGet("/{id:guid}", GetByIdAsync)
             .WithName("GetPostById")
@@ -45,9 +47,10 @@ public static class PostEndpoints
     }
 
     private static async Task<Ok<IReadOnlyList<PostResponseDto>>> GetAllAsync(
-        IPostService postService)
+    [AsParameters] PostFilterDto filter,
+    IPostService postService)
     {
-        var posts = await postService.GetAllAsync();
+        var posts = await postService.GetAllAsync(filter);
 
         return TypedResults.Ok(posts);
     }

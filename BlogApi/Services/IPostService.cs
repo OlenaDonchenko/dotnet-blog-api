@@ -4,7 +4,8 @@ namespace BlogApi.Services;
 
 public interface IPostService
 {
-    Task<IReadOnlyList<PostResponseDto>> GetAllAsync();
+    Task<IReadOnlyList<PostResponseDto>> GetAllAsync(
+    PostFilterDto? filter = null);
 
     Task<IReadOnlyList<PostResponseDto>> GetByUserAsync(Guid userId);
 
