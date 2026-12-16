@@ -6,5 +6,10 @@ public interface IReportService
 {
     Task<ReportResponseDto> GetReportAsync(
         DateOnly from,
-        DateOnly to);
+        DateOnly to
+    );
+
+    Task<DailySummaryDto> GetDailyReportAsync(
+        DateOnly date
+    );
 }

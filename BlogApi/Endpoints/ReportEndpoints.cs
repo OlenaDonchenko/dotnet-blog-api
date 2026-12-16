@@ -17,7 +17,23 @@ public static class ReportEndpoints
             .WithSummary("Get blog statistics for a date range")
             .ProducesValidationProblem();
 
+        group.MapGet("/daily", GetDailyReportAsync)
+            .WithName("GetDailyReport")
+            .WithSummary("Get daily blog statistics")
+            .ProducesValidationProblem();
+
         return app;
+    }
+
+    private static async Task<Ok<DailySummaryDto>>
+    GetDailyReportAsync(
+        DateOnly date,
+        IReportService reportService)
+    {
+        var report = await reportService
+            .GetDailyReportAsync(date);
+
+        return TypedResults.Ok(report);
     }
 
     private static async Task<Ok<ReportResponseDto>> GetReportAsync(

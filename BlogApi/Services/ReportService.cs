@@ -78,4 +78,49 @@ public class ReportService : IReportService
             dailyPosts,
             categoryPosts);
     }
+    public async Task<DailySummaryDto> GetDailyReportAsync(
+    DateOnly date)
+    {
+        var startDate = new DateTimeOffset(
+            date.ToDateTime(TimeOnly.MinValue),
+            TimeSpan.Zero);
+
+        var endDate = new DateTimeOffset(
+            date.ToDateTime(TimeOnly.MaxValue),
+            TimeSpan.Zero);
+
+        var query = _db.Posts
+            .AsNoTracking()
+            .Where(post =>
+                post.PublishedAt >= startDate &&
+                post.PublishedAt <= endDate);
+
+        var totalPosts = await query.CountAsync();
+
+        var activeAuthors = await query
+            .Select(post => post.UserId)
+            .Distinct()
+            .CountAsync();
+
+        var topCategories = await query
+            .GroupBy(post => new
+            {
+                post.CategoryId,
+                CategoryName = post.Category.Name
+            })
+            .OrderByDescending(group => group.Count())
+            .ThenBy(group => group.Key.CategoryName)
+            .Take(3)
+            .Select(group => new CategoryReportDto(
+                group.Key.CategoryId,
+                group.Key.CategoryName,
+                group.Count()))
+            .ToListAsync();
+
+        return new DailySummaryDto(
+            date,
+            totalPosts,
+            activeAuthors,
+            topCategories);
+    }
 }
