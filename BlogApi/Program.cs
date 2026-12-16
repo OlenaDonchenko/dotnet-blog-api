@@ -17,6 +17,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // the same instances throughout the application's lifetime.
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<PostAddedLogger>();
 
 builder.Services.AddScoped<IPostService>(services =>
@@ -61,5 +62,6 @@ app.UseStatusCodePages();
 app.MapUserEndpoints();
 app.MapPostEndpoints();
 app.MapCategoryEndpoints();
+app.MapReportEndpoints();
 
 app.Run();
