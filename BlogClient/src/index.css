@@ -1,1 +1,159 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap");
+
 @import "tailwindcss";
+
+@theme {
+  --color-bg: #f7f7fb;
+  --color-paper: #ffffff;
+  --color-ink: #221c35;
+  --color-muted: #60596c;
+  --color-violet: #5a35b5;
+  --color-dark: #241644;
+  --color-pale: #eee8fc;
+  --color-line: #e4e0ed;
+  --color-lavender: #cbb6ff;
+  --color-light: #e1d8f6;
+  --color-rose: #f8e6f0;
+  --color-plum: #7a2954;
+  --color-mint: #dff3ea;
+  --color-green: #215e46;
+  --color-hero-dark: #1f0d32;
+
+  --font-sans: "Inter", sans-serif;
+  --font-serif: "Source Serif 4", serif;
+  --font-display: "Playfair Display", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  ::selection {
+    background-color: var(--color-pale);
+    color: var(--color-violet);
+  }
+}
+
+@layer components {
+  .btn-primary,
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 156px;
+    height: 42px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  /* Aurora Button */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 12px;
+    border: 1px solid #e7caff61;
+    color: white;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(36, 22, 68, 0.2),
+        rgba(36, 22, 68, 0.2)
+      ),
+      linear-gradient(
+        136.39deg,
+        #7134d2 8.47%,
+        #a05be9 93.22%
+      );
+  }
+
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -64px;
+    width: 42px;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+      105.78deg,
+      transparent 8.47%,
+      rgba(253, 250, 252, 0.14) 50.85%,
+      transparent 93.22%
+    );
+    transition: left 0.65s ease;
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 4px 16px #7134d240;
+    filter: brightness(1.08);
+  }
+
+  .btn-primary:hover::before {
+    left: 110%;
+  }
+
+  /* Secondary Button */
+  .btn-outline {
+    border: 1px solid #b69ada;
+    border-radius: 10px;
+    background: var(--color-paper);
+    color: var(--color-violet);
+  }
+
+  .btn-outline:hover {
+    background: var(--color-pale);
+    border-color: var(--color-violet);
+  }
+
+  .btn-primary:active,
+  .btn-outline:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary:focus-visible,
+  .btn-outline:focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-outline,
+  .btn-primary::before {
+    transition: none;
+  }
+}
