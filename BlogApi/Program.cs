@@ -1,3 +1,4 @@
+using BlogApi.Events;
 using BlogApi.Data;
 using Microsoft.EntityFrameworkCore;
 using BlogApi.Services;
@@ -15,7 +16,19 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Register application services
 // the same instances throughout the application's lifetime.
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IPostService, PostService>();
+builder.Services.AddScoped<PostAddedLogger>();
+
+builder.Services.AddScoped<IPostService>(services =>
+{
+    var postService = new PostService(
+        services.GetRequiredService<ApplicationDbContext>());
+
+    var logger = services.GetRequiredService<PostAddedLogger>();
+
+    postService.PostAdded += logger.OnPostAdded;
+
+    return postService;
+});
 
 builder.Services.AddValidation();
 

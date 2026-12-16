@@ -1,3 +1,4 @@
+using BlogApi.Events;
 using BlogApi.Errors;
 using BlogApi.Data;
 using BlogApi.Dtos.Posts;
@@ -9,6 +10,7 @@ namespace BlogApi.Services;
 public class PostService : IPostService
 {
     private readonly ApplicationDbContext _db;
+    public event EventHandler<PostAddedEventArgs>? PostAdded;
 
     public PostService(ApplicationDbContext db)
     {
@@ -109,6 +111,7 @@ public class PostService : IPostService
         _db.Posts.Add(post);
 
         await _db.SaveChangesAsync();
+        PostAdded?.Invoke(this, new PostAddedEventArgs(post));
 
         return ToDto(post);
     }
