@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -25,6 +24,7 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         var statusCode = exception switch
         {
+            ValidationException => StatusCodes.Status400BadRequest,
             ConflictException => StatusCodes.Status409Conflict,
             BadHttpRequestException badRequest => badRequest.StatusCode,
             _ => StatusCodes.Status500InternalServerError
@@ -35,14 +35,32 @@ public class GlobalExceptionHandler : IExceptionHandler
             _logger.LogError(exception, "An unexpected error occurred.");
         }
 
-        var problemDetails = new ProblemDetails
+        ProblemDetails problemDetails;
+
+        if (exception is ValidationException validationException)
         {
-            Status = statusCode,
-            Title = ReasonPhrases.GetReasonPhrase(statusCode),
-            Detail = statusCode == StatusCodes.Status500InternalServerError
-                ? null
-                : exception.Message
-        };
+            problemDetails = new HttpValidationProblemDetails(
+                new Dictionary<string, string[]>
+                {
+                    [validationException.Field] =
+                        [validationException.Message]
+                })
+            {
+                Status = statusCode,
+                Title = "One or more validation errors occurred."
+            };
+        }
+        else
+        {
+            problemDetails = new ProblemDetails
+            {
+                Status = statusCode,
+                Title = ReasonPhrases.GetReasonPhrase(statusCode),
+                Detail = statusCode == StatusCodes.Status500InternalServerError
+                    ? null
+                    : exception.Message
+            };
+        }
 
         httpContext.Response.StatusCode = statusCode;
 

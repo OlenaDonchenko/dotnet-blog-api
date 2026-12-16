@@ -10,7 +10,7 @@ public interface IPostService
 
     Task<PostResponseDto?> GetByIdAsync(Guid id);
 
-    Task<PostResponseDto?> CreateAsync(CreatePostDto dto);
+    Task<PostResponseDto> CreateAsync(CreatePostDto dto);
 
     Task<PostResponseDto?> UpdateAsync(Guid id, UpdatePostDto dto);
 

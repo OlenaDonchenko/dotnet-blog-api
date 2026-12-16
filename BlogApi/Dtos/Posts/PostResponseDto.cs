@@ -1,4 +1,3 @@
-
 namespace BlogApi.Dtos.Posts;
 
 public record PostResponseDto(
@@ -6,5 +5,7 @@ public record PostResponseDto(
     Guid UserId,
     string Title,
     string Content,
-    DateTimeOffset PublishedAt
+    DateTimeOffset PublishedAt,
+    Guid CategoryId,
+    string CategoryName
 );

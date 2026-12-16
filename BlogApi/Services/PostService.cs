@@ -1,105 +1,180 @@
-
-using System.Collections.Concurrent;
+using BlogApi.Errors;
+using BlogApi.Data;
 using BlogApi.Dtos.Posts;
 using BlogApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BlogApi.Services;
 
 public class PostService : IPostService
 {
-    private readonly ConcurrentDictionary<Guid, Post> _posts = new();
-    private readonly IUserService _userService;
+    private readonly ApplicationDbContext _db;
 
-    public PostService(IUserService userService)
+    public PostService(ApplicationDbContext db)
     {
-        _userService = userService;
+        _db = db;
     }
 
-    public Task<IReadOnlyList<PostResponseDto>> GetAllAsync()
+    public async Task<IReadOnlyList<PostResponseDto>> GetAllAsync()
     {
-        var posts = _posts.Values
+        return await _db.Posts
+            .AsNoTracking()
             .OrderByDescending(post => post.PublishedAt)
-            .Select(ToDto)
-            .ToList();
-
-        return Task.FromResult<IReadOnlyList<PostResponseDto>>(posts);
+            .Select(post => new PostResponseDto(
+                post.Id,
+                post.UserId,
+                post.Title,
+                post.Content,
+                post.PublishedAt,
+                post.CategoryId,
+                post.Category.Name))
+            .ToListAsync();
     }
 
-    public Task<IReadOnlyList<PostResponseDto>> GetByUserAsync(Guid userId)
+    public async Task<IReadOnlyList<PostResponseDto>> GetByUserAsync(
+        Guid userId)
     {
-        var posts = _posts.Values
+        return await _db.Posts
+            .AsNoTracking()
             .Where(post => post.UserId == userId)
             .OrderByDescending(post => post.PublishedAt)
-            .Select(ToDto)
-            .ToList();
-
-        return Task.FromResult<IReadOnlyList<PostResponseDto>>(posts);
+            .Select(post => new PostResponseDto(
+                post.Id,
+                post.UserId,
+                post.Title,
+                post.Content,
+                post.PublishedAt,
+                post.CategoryId,
+                post.Category.Name))
+            .ToListAsync();
     }
 
-    public Task<PostResponseDto?> GetByIdAsync(Guid id)
+    public async Task<PostResponseDto?> GetByIdAsync(Guid id)
     {
-        if (!_posts.TryGetValue(id, out var post))
+        var post = await _db.Posts
+            .AsNoTracking()
+            .Include(post => post.Category)
+            .FirstOrDefaultAsync(post => post.Id == id);
+
+        return post is null ? null : ToDto(post);
+    }
+
+    public async Task<PostResponseDto> CreateAsync(CreatePostDto dto)
+    {
+        if (dto.UserId is null || dto.UserId == Guid.Empty)
         {
-            return Task.FromResult<PostResponseDto?>(null);
+            throw new ValidationException(
+                "UserId",
+                "A valid user ID is required.");
         }
 
-        return Task.FromResult<PostResponseDto?>(ToDto(post));
-    }
+        if (dto.CategoryId is null || dto.CategoryId == Guid.Empty)
+        {
+            throw new ValidationException(
+                "CategoryId",
+                "A valid category ID is required.");
+        }
 
-    public async Task<PostResponseDto?> CreateAsync(CreatePostDto dto)
-    {
-        var userExists = await _userService.ExistsAsync(dto.UserId!.Value);
+        var userExists = await _db.Users
+            .AnyAsync(user => user.Id == dto.UserId.Value);
 
         if (!userExists)
         {
-            return null;
+            throw new ValidationException(
+                "UserId",
+                "User with the specified ID does not exist.");
+        }
+
+        var category = await _db.Categories
+            .FindAsync(dto.CategoryId.Value);
+
+        if (category is null)
+        {
+            throw new ValidationException(
+                "CategoryId",
+                "Category with the specified ID does not exist.");
         }
 
         var post = new Post
         {
             Id = Guid.NewGuid(),
-            UserId = dto.UserId!.Value,
+            UserId = dto.UserId.Value,
+            CategoryId = category.Id,
+            Category = category,
             Title = dto.Title,
             Content = dto.Content,
             PublishedAt = DateTimeOffset.UtcNow
         };
 
-        _posts[post.Id] = post;
+        _db.Posts.Add(post);
+
+        await _db.SaveChangesAsync();
 
         return ToDto(post);
     }
-
-    public Task<PostResponseDto?> UpdateAsync(Guid id, UpdatePostDto dto)
+    public async Task<PostResponseDto?> UpdateAsync(
+    Guid id,
+    UpdatePostDto dto)
     {
-        if (!_posts.TryGetValue(id, out var post))
+        var post = await _db.Posts.FindAsync(id);
+
+        if (post is null)
         {
-            return Task.FromResult<PostResponseDto?>(null);
+            return null;
+        }
+
+        if (dto.CategoryId is null || dto.CategoryId == Guid.Empty)
+        {
+            throw new ValidationException(
+                "CategoryId",
+                "A valid category ID is required.");
+        }
+
+        var category = await _db.Categories
+            .FindAsync(dto.CategoryId.Value);
+
+        if (category is null)
+        {
+            throw new ValidationException(
+                "CategoryId",
+                "Category with the specified ID does not exist.");
         }
 
         post.Title = dto.Title;
         post.Content = dto.Content;
+        post.CategoryId = category.Id;
+        post.Category = category;
 
-        return Task.FromResult<PostResponseDto?>(ToDto(post));
+        await _db.SaveChangesAsync();
+
+        return ToDto(post);
     }
 
-    public Task<bool> DeleteAsync(Guid id)
+    public async Task<bool> DeleteAsync(Guid id)
     {
-        return Task.FromResult(_posts.TryRemove(id, out _));
-    }
+        var post = await _db.Posts.FindAsync(id);
 
-    public Task DeleteByUserAsync(Guid userId)
-    {
-        var userPosts = _posts.Values
-            .Where(post => post.UserId == userId)
-            .Select(post => post.Id)
-            .ToList();
-
-        foreach (var postId in userPosts)
+        if (post is null)
         {
-            _posts.TryRemove(postId, out _);
+            return false;
         }
 
-        return Task.CompletedTask;
+        _db.Posts.Remove(post);
+
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task DeleteByUserAsync(Guid userId)
+    {
+        var posts = await _db.Posts
+            .Where(post => post.UserId == userId)
+            .ToListAsync();
+
+        _db.Posts.RemoveRange(posts);
+
+        await _db.SaveChangesAsync();
     }
 
     private static PostResponseDto ToDto(Post post)
@@ -109,7 +184,9 @@ public class PostService : IPostService
             post.UserId,
             post.Title,
             post.Content,
-            post.PublishedAt
+            post.PublishedAt,
+            post.CategoryId,
+            post.Category.Name
         );
     }
 }

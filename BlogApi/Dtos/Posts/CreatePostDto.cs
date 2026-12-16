@@ -1,10 +1,8 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace BlogApi.Dtos.Posts;
 
 public record CreatePostDto(
-    // Nullable Guid allows validation to detect a missing UserId.
     [Required]
     Guid? UserId,
 
@@ -14,5 +12,8 @@ public record CreatePostDto(
 
     [Required]
     [StringLength(10000, MinimumLength = 1)]
-    string Content
+    string Content,
+
+    [Required]
+    Guid? CategoryId
 );

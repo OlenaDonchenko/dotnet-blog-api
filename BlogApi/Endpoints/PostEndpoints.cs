@@ -25,12 +25,14 @@ public static class PostEndpoints
 
         group.MapPost("/", CreateAsync)
             .WithName("CreatePost")
-            .WithSummary("Create a new post");
+            .WithSummary("Create a new post")
+            .ProducesValidationProblem();
 
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdatePost")
             .WithSummary("Update an existing post")
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status404NotFound);
 
         group.MapDelete("/{id:guid}", DeleteAsync)
             .WithName("DeletePost")
@@ -65,21 +67,11 @@ public static class PostEndpoints
     }
 
 
-    private static async Task<Results<Created<PostResponseDto>, ValidationProblem>> CreateAsync(
-        CreatePostDto dto,
-        IPostService postService)
+    private static async Task<Created<PostResponseDto>> CreateAsync(
+    CreatePostDto dto,
+    IPostService postService)
     {
         var post = await postService.CreateAsync(dto);
-
-        if (post is null)
-        {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]>
-                {
-                    ["UserId"] = ["User with the specified ID does not exist."]
-                }
-            );
-        }
 
         return TypedResults.Created($"/posts/{post.Id}", post);
     }

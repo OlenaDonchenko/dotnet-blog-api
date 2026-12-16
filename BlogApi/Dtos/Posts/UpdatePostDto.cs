@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace BlogApi.Dtos.Posts;
@@ -10,5 +9,8 @@ public record UpdatePostDto(
 
     [Required]
     [StringLength(10000, MinimumLength = 1)]
-    string Content
+    string Content,
+
+    [Required]
+    Guid? CategoryId
 );

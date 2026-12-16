@@ -1,87 +1,120 @@
+using BlogApi.Data;
 using BlogApi.Errors;
-using System.Collections.Concurrent;
 using BlogApi.Dtos.Users;
 using BlogApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BlogApi.Services;
 
 public class UserService : IUserService
 {
-    private readonly ConcurrentDictionary<Guid, User> _users = new();
+    private readonly ApplicationDbContext _db;
 
-    public Task<IReadOnlyList<UserResponseDto>> GetAllAsync()
+    public UserService(ApplicationDbContext db)
     {
-        var users = _users.Values
+        _db = db;
+    }
+
+    public async Task<IReadOnlyList<UserResponseDto>> GetAllAsync()
+    {
+        var users = await _db.Users
+            .AsNoTracking()
             .OrderBy(user => user.CreatedAt)
-            .Select(ToDto)
-            .ToList();
+            .Select(user => new UserResponseDto(
+                user.Id,
+                user.Name,
+                user.Email,
+                user.CreatedAt))
+            .ToListAsync();
 
-        return Task.FromResult<IReadOnlyList<UserResponseDto>>(users);
+        return users;
     }
 
-    public Task<UserResponseDto?> GetByIdAsync(Guid id)
+    public async Task<UserResponseDto?> GetByIdAsync(Guid id)
     {
-        if (!_users.TryGetValue(id, out var user))
-        {
-            return Task.FromResult<UserResponseDto?>(null);
-        }
+        var user = await _db.Users.FindAsync(id);
 
-        return Task.FromResult<UserResponseDto?>(ToDto(user));
+        return user is null ? null : ToDto(user);
     }
 
-    public Task<bool> ExistsAsync(Guid id)
+    public async Task<bool> ExistsAsync(Guid id)
     {
-        return Task.FromResult(_users.ContainsKey(id));
+        return await _db.Users.AnyAsync(user => user.Id == id);
     }
 
-    public Task<UserResponseDto> CreateAsync(CreateUserDto dto)
+    public async Task<UserResponseDto> CreateAsync(CreateUserDto dto)
     {
-        var emailExists = _users.Values.Any(user =>
-            string.Equals(user.Email, dto.Email, StringComparison.OrdinalIgnoreCase));
+        var email = dto.Email.Trim().ToLowerInvariant();
+
+        var emailExists = await _db.Users.AnyAsync(user =>
+            user.Email.ToLower() == email);
 
         if (emailExists)
         {
-            throw new ConflictException("A user with this email already exists.");
+            throw new ConflictException(
+                "A user with this email already exists.");
         }
 
         var user = new User
         {
             Id = Guid.NewGuid(),
             Name = dto.Name,
-            Email = dto.Email,
+            Email = email,
             CreatedAt = DateTimeOffset.UtcNow
         };
 
-        _users[user.Id] = user;
+        _db.Users.Add(user);
 
-        return Task.FromResult(ToDto(user));
+        await _db.SaveChangesAsync();
+
+        return ToDto(user);
     }
 
-    public Task<UserResponseDto?> UpdateAsync(Guid id, UpdateUserDto dto)
+    public async Task<UserResponseDto?> UpdateAsync(
+        Guid id,
+        UpdateUserDto dto)
     {
-        if (!_users.TryGetValue(id, out var user))
+        var user = await _db.Users.FindAsync(id);
+
+        if (user is null)
         {
-            return Task.FromResult<UserResponseDto?>(null);
+            return null;
         }
 
-        var emailExists = _users.Values.Any(existingUser =>
+        var email = dto.Email.Trim().ToLowerInvariant();
+
+        var emailExists = await _db.Users.AnyAsync(existingUser =>
             existingUser.Id != id &&
-            string.Equals(existingUser.Email, dto.Email, StringComparison.OrdinalIgnoreCase));
+            existingUser.Email.ToLower() == email);
 
         if (emailExists)
         {
-            throw new ConflictException("A user with this email already exists.");
+            throw new ConflictException(
+                "A user with this email already exists.");
         }
 
         user.Name = dto.Name;
-        user.Email = dto.Email;
+        user.Email = email;
 
-        return Task.FromResult<UserResponseDto?>(ToDto(user));
+        await _db.SaveChangesAsync();
+
+        return ToDto(user);
     }
 
-    public Task<bool> DeleteAsync(Guid id)
+    public async Task<bool> DeleteAsync(Guid id)
     {
-        return Task.FromResult(_users.TryRemove(id, out _));
+        var user = await _db.Users.FindAsync(id);
+
+        if (user is null)
+        {
+            return false;
+        }
+
+        _db.Users.Remove(user);
+
+        await _db.SaveChangesAsync();
+
+        return true;
     }
 
     private static UserResponseDto ToDto(User user)
