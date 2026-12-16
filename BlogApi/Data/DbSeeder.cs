@@ -20,6 +20,7 @@ public static class DbSeeder
 
             await db.SaveChangesAsync();
         }
+
         if (!await db.Users.AnyAsync())
         {
             db.Users.AddRange(
@@ -42,97 +43,96 @@ public static class DbSeeder
 
             await db.SaveChangesAsync();
         }
-        if (!await db.Posts.AnyAsync())
+
+        if (await db.Posts.AnyAsync())
         {
-            var user = await db.Users
-                .FirstAsync(u => u.Email == "olena@example.com");
-
-            var technology = await db.Categories
-                .FirstAsync(c => c.Name == "Technology");
-
-            var design = await db.Categories
-                .FirstAsync(c => c.Name == "Design");
-
-            var ai = await db.Categories
-                .FirstAsync(c => c.Name == "Artificial Intelligence");
-
-            db.Posts.AddRange(
-                new Post
-                {
-                    UserId = user.Id,
-                    CategoryId = technology.Id,
-                    Title = "Getting Started with .NET",
-                    Content = "My first experience with ASP.NET Core and C#.",
-                    PublishedAt = DateTimeOffset.UtcNow.AddDays(-2)
-                },
-                new Post
-                {
-                    UserId = user.Id,
-                    CategoryId = design.Id,
-                    Title = "Modern Web Design",
-                    Content = "Exploring modern UI and UX design.",
-                    PublishedAt = DateTimeOffset.UtcNow.AddDays(-1)
-                },
-                new Post
-                {
-                    UserId = user.Id,
-                    CategoryId = ai.Id,
-                    Title = "Artificial Intelligence in Everyday Life",
-                    Content = "How AI can improve our daily work and learning.",
-                    PublishedAt = DateTimeOffset.UtcNow
-                }
-            );
-
-            await db.SaveChangesAsync();
+            return;
         }
-        if (!await db.Posts.AnyAsync())
+
+        var users = await db.Users
+            .OrderBy(u => u.Name)
+            .ToListAsync();
+
+        var categories = await db.Categories
+            .ToDictionaryAsync(c => c.Name, c => c.Id);
+
+        var seedPosts = new[]
         {
-            var olena = await db.Users
-                .FirstAsync(u => u.Email == "olena@example.com");
+            (
+                Title: "Getting Started with ASP.NET Core",
+                Content: "Learn how to build a modern Web API with C# and .NET.",
+                Category: "Technology"
+            ),
+            (
+                Title: "Modern Web Design Trends",
+                Content: "Explore modern UI and UX design ideas for digital products.",
+                Category: "Design"
+            ),
+            (
+                Title: "Artificial Intelligence in Everyday Life",
+                Content: "Discover how AI can improve productivity and learning.",
+                Category: "Artificial Intelligence"
+            ),
+            (
+                Title: "Exploring Beautiful European Cities",
+                Content: "Discover inspiring destinations and new travel experiences.",
+                Category: "Travel"
+            ),
+            (
+                Title: "Building Healthy Daily Habits",
+                Content: "Small daily changes can improve your lifestyle and well-being.",
+                Category: "Lifestyle"
+            ),
+            (
+                Title: "Learning Software Engineering",
+                Content: "Practical tips for developing programming skills.",
+                Category: "Education"
+            ),
+            (
+                Title: "The Future of Artificial Intelligence",
+                Content: "Explore how AI is transforming technology and the workplace.",
+                Category: "Artificial Intelligence"
+            ),
+            (
+                Title: "Creating Better User Experiences",
+                Content: "Discover the principles behind intuitive and accessible interfaces.",
+                Category: "Design"
+            ),
+            (
+                Title: "Understanding Modern Web Development",
+                Content: "Learn how frontend and backend technologies work together.",
+                Category: "Technology"
+            ),
+            (
+                Title: "How to Stay Productive While Learning",
+                Content: "Organize your time and build an effective learning routine.",
+                Category: "Education"
+            )
+        };
 
-            var anna = await db.Users
-                .FirstAsync(u => u.Email == "anna@example.com");
+        var now = DateTimeOffset.UtcNow;
 
-            var daniel = await db.Users
-                .FirstAsync(u => u.Email == "daniel@example.com");
+        for (var i = 0; i < seedPosts.Length; i++)
+        {
+            var seed = seedPosts[i];
 
-            var technology = await db.Categories
-                .FirstAsync(c => c.Name == "Technology");
+            if (!categories.TryGetValue(
+                seed.Category, out var categoryId))
+            {
+                continue;
+            }
 
-            var design = await db.Categories
-                .FirstAsync(c => c.Name == "Design");
-
-            var ai = await db.Categories
-                .FirstAsync(c => c.Name == "Artificial Intelligence");
-
-            db.Posts.AddRange(
-                new Post
-                {
-                    Title = "Getting Started with ASP.NET Core",
-                    Content = "Learn how to build a modern Web API.",
-                    UserId = olena.Id,
-                    CategoryId = technology.Id,
-                    PublishedAt = DateTimeOffset.UtcNow.AddDays(-2)
-                },
-                new Post
-                {
-                    Title = "Modern Web Design Trends",
-                    Content = "Explore modern UI and UX design ideas.",
-                    UserId = anna.Id,
-                    CategoryId = design.Id,
-                    PublishedAt = DateTimeOffset.UtcNow.AddDays(-1)
-                },
-                new Post
-                {
-                    Title = "Artificial Intelligence in Everyday Life",
-                    Content = "Discover how AI can improve productivity.",
-                    UserId = daniel.Id,
-                    CategoryId = ai.Id,
-                    PublishedAt = DateTimeOffset.UtcNow
-                }
-            );
-
-            await db.SaveChangesAsync();
+            db.Posts.Add(new Post
+            {
+                Id = Guid.NewGuid(),
+                UserId = users[i % users.Count].Id,
+                CategoryId = categoryId,
+                Title = seed.Title,
+                Content = seed.Content,
+                PublishedAt = now.AddDays(-i)
+            });
         }
+
+        await db.SaveChangesAsync();
     }
 }

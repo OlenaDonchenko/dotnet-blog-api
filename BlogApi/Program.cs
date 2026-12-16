@@ -57,7 +57,7 @@ if (app.Environment.IsDevelopment())
 
     var db = scope.ServiceProvider
         .GetRequiredService<ApplicationDbContext>();
-
+    await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db);
 }
 
