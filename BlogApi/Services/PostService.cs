@@ -21,6 +21,14 @@ public class PostService : IPostService
     PostFilterDto? filter = null)
     {
         var query = _db.Posts.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filter?.Q))
+        {
+            var search = filter.Q.Trim().ToLowerInvariant();
+
+            query = query.Where(post =>
+                post.Title.ToLower().Contains(search) ||
+                post.Content.ToLower().Contains(search));
+        }
 
         if (filter?.CategoryId is Guid categoryId)
         {
