@@ -1,54 +1,148 @@
-# Blog API
+# DevNotes — Full-Stack Blog Application
+
+![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![CSharp](https://img.shields.io/badge/C%23-Backend-512BD4)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57)
+![Figma](https://img.shields.io/badge/Figma-UI%2FUX-F24E1E)
 
 ## Project Overview
 
-Blog API is a RESTful Web API developed with C#, ASP.NET Core
-and Entity Framework Core.
+DevNotes is a full-stack blog application where users can share
+their knowledge, ideas, and experience in technology, design,
+and learning.
 
 The application allows users to create profiles, publish posts,
 organize content by categories, search and filter posts,
-and generate blog statistics.
+and view blog statistics.
 
-This project was developed as part of the Software Engineering
-& AI program at WBS Coding School.
+The project covers the complete development process:
+backend development, database design, UI/UX design,
+frontend development, and API integration.
 
-## Features
+This individual project was developed as part of the
+Software Engineering & AI program at WBS Coding School.
 
-- User profile management
-- Post management
-- Post categories
-- Full-text search by title and content
+## Application Preview
+
+![DevNotes Homepage](screenshots/home.png)
+
+_DevNotes — Full-Stack Blog Application designed and developed by Olena Donchenko._
+
+## Main Features
+
+### User Management
+
+- Create user profiles
+- View author profiles
+- Edit user information
+- Delete user profiles
+- View posts published by each author
+- Automatically delete related posts when a user is deleted
+
+### Post Management
+
+- Create, read, update, and delete posts (CRUD)
+- Assign posts to authors and categories
+- View individual post details
+- Display publication dates
+- Confirm destructive actions before deletion
+
+### Search and Filtering
+
+- Keyword search by title and content
 - Case-insensitive search
-- Filtering by category and date range
+- Filtering by category
+- Filtering by date range
 - Combined search and filtering
-- Daily blog statistics
+- Reset filters
+
+### Statistics and Reports
+
+- Total number of posts
+- Number of active authors
+- Number of categories used
+- Publishing activity charts
+- Category distribution charts
+- Daily statistics
 - Date range reports
-- Top categories
-- Persistent data storage
-- Automatic database migrations
+- Top three categories by post count
+
+### Technical Features
+
+- Persistent SQLite database
+- Automatic database migrations in development
 - Initial seed data
 - DTO validation
+- Dependency Injection
 - Global exception handling
+- ProblemDetails error responses
 - Event-driven logging
 - OpenAPI documentation
 - Interactive Scalar API reference
-- CORS configuration for frontend integration
+- CORS configuration
+- Reusable React components
+- Client-side routing
+- Form validation
+- Server state management
+- Loading and error states
+- Custom 404 page
+- Responsive interface
+- Button hover animations
 
-## Technologies
+## Technology Stack
+
+### Backend
 
 | Technology            | Purpose                     |
 | --------------------- | --------------------------- |
 | C#                    | Programming language        |
 | .NET 10               | Application platform        |
 | ASP.NET Core          | Web API framework           |
-| Minimal APIs          | API endpoints               |
+| Minimal APIs          | REST API endpoints          |
 | Entity Framework Core | Object-relational mapping   |
-| SQLite                | Database                    |
+| SQLite                | Persistent database         |
 | LINQ                  | Data querying and filtering |
 | OpenAPI               | API documentation           |
 | Scalar                | Interactive API reference   |
 | Bruno                 | Manual API testing          |
-| Git & GitHub          | Version control             |
+
+### Frontend
+
+| Technology      | Purpose                           |
+| --------------- | --------------------------------- |
+| React           | User interface development        |
+| TypeScript      | Type-safe programming             |
+| Vite            | Development server and build tool |
+| Tailwind CSS    | Styling and responsive layout     |
+| React Router    | Client-side navigation            |
+| TanStack Query  | Server state and caching          |
+| React Hook Form | Form management and validation    |
+| Fetch API       | HTTP requests                     |
+| Lucide React    | Interface icons                   |
+
+### Design and Development Tools
+
+| Tool               | Purpose                      |
+| ------------------ | ---------------------------- |
+| Figma              | UI/UX design and prototyping |
+| Visual Studio Code | Code development             |
+| Git                | Version control              |
+| GitHub             | Source code repository       |
+| ESLint             | Frontend code quality        |
+
+## Development Process
+
+```mermaid
+flowchart LR
+    A[Project Planning] --> B[Backend Development]
+    B --> C[UI/UX Design]
+    C --> D[Frontend Development]
+    D --> E[API Integration]
+    E --> F[Testing]
+```
 
 ## Project Structure
 
@@ -72,6 +166,26 @@ dotnet-blog-api/
 │   ├── Program.cs
 │   ├── appsettings.json
 │   └── BlogApi.csproj
+│
+├── BlogClient/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── types/
+│   │   ├── utils/
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   └── index.css
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.ts
+│
 ├── .gitignore
 ├── BlogApi.slnx
 ├── dotnet-tools.json
@@ -79,25 +193,38 @@ dotnet-blog-api/
 └── README.md
 ```
 
-## Application Architecture
+## Full-Stack Architecture
 
-The application uses a layered architecture with
+```mermaid
+flowchart TD
+    A[User Interface] --> B[React and TypeScript]
+    B --> C[Custom Hooks and TanStack Query]
+    C --> D[API Client]
+    D <-->|HTTP and JSON| E[ASP.NET Core Minimal API]
+    E --> F[Service Layer]
+    F --> G[Entity Framework Core]
+    G --> H[(SQLite Database)]
+```
+
+The frontend communicates with the backend through HTTP requests.
+The backend processes requests, applies business logic,
+and manages persistent data.
+
+The API returns JSON responses, which are displayed
+in the React interface.
+
+## Backend Architecture
+
+The backend uses a layered architecture with
 separation of responsibilities.
 
-```text
-HTTP Request
-     |
-     v
-Endpoints
-     |
-     v
-Services
-     |
-     v
-Entity Framework Core
-     |
-     v
-SQLite Database
+```mermaid
+flowchart TD
+    A[HTTP Request] --> B[API Endpoints]
+    B --> C[DTOs and Validation]
+    C --> D[Service Layer]
+    D --> E[Entity Framework Core]
+    E --> F[(SQLite Database)]
 ```
 
 - Models represent database entities.
@@ -110,17 +237,14 @@ SQLite Database
 - Filters validate endpoint parameters.
 - Migrations manage database schema changes.
 
+Dependency Injection connects application services
+and supports separation of responsibilities.
+
 ## Database
 
 The application uses SQLite with Entity Framework Core.
 
-### Entities
-
-- User
-- Post
-- Category
-
-### Relationships
+### Entities and Relationships
 
 ```mermaid
 erDiagram
@@ -249,6 +373,7 @@ GET /posts?q=design&categoryId={categoryId}&from=2026-12-01&to=2026-12-16
 ```
 
 Search is case-insensitive.
+Date range filters use inclusive UTC calendar dates.
 
 ## Reports and Statistics
 
@@ -281,12 +406,17 @@ The daily report includes:
 
 Statistics are calculated using LINQ and Entity Framework Core.
 
+The frontend displays statistics using cards,
+publishing activity charts, and category distribution charts.
+
+The publishing chart displays dates with published posts.
+
 ## Validation and Error Handling
 
 The application uses DTO validation, custom exceptions,
-endpoint filters and a global exception handler.
+endpoint filters, and a global exception handler.
 
-Errors are returned using the ProblemDetails format.
+API errors are returned using the ProblemDetails format.
 
 | Status Code               | Description             |
 | ------------------------- | ----------------------- |
@@ -298,6 +428,10 @@ Errors are returned using the ProblemDetails format.
 | 409 Conflict              | Duplicate email address |
 | 500 Internal Server Error | Unexpected server error |
 
+The frontend provides form validation,
+error messages, loading indicators,
+and confirmation dialogs.
+
 ## Event-Driven Logging
 
 The application uses the standard .NET event pattern.
@@ -305,20 +439,12 @@ The application uses the standard .NET event pattern.
 When a new post is successfully saved to the database,
 the PostAdded event is raised.
 
-```text
-PostService
-     |
-     v
-Post saved to database
-     |
-     v
-PostAdded event
-     |
-     v
-PostAddedLogger
-     |
-     v
-Application log
+```mermaid
+flowchart TD
+    A[PostService] --> B[Post saved to database]
+    B --> C[PostAdded Event]
+    C --> D[PostAddedLogger]
+    D --> E[Application Log]
 ```
 
 This demonstrates communication between a publisher
@@ -336,27 +462,105 @@ Scalar provides:
 - Query and path parameters
 - Interactive API testing
 
+## UI/UX Design
+
+The DevNotes interface was designed in Figma
+before frontend implementation.
+
+The design focuses on clear navigation,
+visual consistency, readability,
+and a user-friendly experience.
+
+### Visual Identity
+
+- Custom DevNotes logo
+- Purple color palette
+- Light interface with dark purple accents
+- Full-width hero section
+- Consistent header and footer
+- Reusable interface components
+- Animated primary buttons
+- Responsive page layouts
+
+### Color Palette
+
+| Color         | HEX     | Purpose                    |
+| ------------- | ------- | -------------------------- |
+| Dark Purple   | #241644 | Footer and dark accents    |
+| Violet        | #5A35B5 | Primary brand color        |
+| Light Purple  | #A05BE9 | Gradients and interactions |
+| Pale Lavender | #EEE8FC | Cards and highlights       |
+| Background    | #F7F7FB | Main background            |
+| White         | #FFFFFF | Cards and forms            |
+
+### Typography
+
+- Playfair Display — main headings
+- Source Serif 4 — editorial headings and content
+- Inter — interface elements and navigation
+
+## Frontend Architecture
+
+The frontend uses a component-based architecture
+with React and TypeScript.
+
+```mermaid
+flowchart TD
+    A[React Application] --> B[Pages]
+    A --> C[Reusable Components]
+    A --> D[Forms]
+    B --> E[Custom Hooks]
+    C --> E
+    D --> E
+    E --> F[TanStack Query]
+    F --> G[API Client]
+    G <-->|HTTP and JSON| H[Backend API]
+```
+
+- Pages represent application screens.
+- Components provide reusable UI elements.
+- Layouts define the common page structure.
+- Hooks manage queries and mutations.
+- API modules communicate with the backend.
+- TypeScript interfaces define application data.
+- React Hook Form manages forms and validation.
+- TanStack Query manages caching and server data updates.
+
+## Frontend Pages
+
+| Page           | Route           |
+| -------------- | --------------- |
+| Home           | /               |
+| Create Post    | /posts/new      |
+| Post Details   | /posts/:id      |
+| Edit Post      | /posts/:id/edit |
+| Authors        | /users          |
+| Create Profile | /users/new      |
+| Author Profile | /users/:id      |
+| Edit Profile   | /users/:id/edit |
+| Statistics     | /reports        |
+| Not Found      | \*              |
+
 ## Getting Started
 
 ### Prerequisites
 
-- .NET 10 SDK
+- .NET 10 SDK compatible with global.json
+- Node.js compatible with the project's Vite version
+- npm
 - Git
 - Visual Studio Code or another IDE
 
-### Installation
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/OlenaDonchenko/dotnet-blog-api.git
-```
-
-Navigate to the repository:
-
-```bash
 cd dotnet-blog-api
 ```
+
+### 2. Start the Backend
+
+Open the first terminal in the repository root.
 
 Restore dependencies:
 
@@ -370,7 +574,7 @@ Restore local .NET tools:
 dotnet tool restore
 ```
 
-Navigate to the API project:
+Navigate to the backend project:
 
 ```bash
 cd BlogApi
@@ -382,53 +586,180 @@ Build the application:
 dotnet build
 ```
 
-Run the application:
+Start the backend:
 
 ```bash
 dotnet run
 ```
 
-### Local URLs
-
-| Resource | URL                                   |
-| -------- | ------------------------------------- |
-| API      | http://localhost:5080                 |
-| Scalar   | http://localhost:5080/scalar          |
-| OpenAPI  | http://localhost:5080/openapi/v1.json |
-
 The application creates and updates the database
 during startup in the development environment.
 
-## API Testing
+Initial demonstration data is added to the database.
+
+### 3. Start the Frontend
+
+Open a second terminal in the repository root.
+
+Navigate to the frontend project:
+
+```bash
+cd BlogClient
+```
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Create the environment configuration:
+
+```bash
+cp .env.example .env
+```
+
+Make sure the .env file contains:
+
+```env
+VITE_API_URL=http://localhost:5080
+```
+
+Start the frontend development server:
+
+```bash
+npm run dev
+```
+
+Open the application in your browser:
+
+http://localhost:5173
+
+Both the backend and frontend must be running
+to use the complete application.
+
+## Local URLs
+
+| Resource    | URL                                   |
+| ----------- | ------------------------------------- |
+| Frontend    | http://localhost:5173                 |
+| Backend API | http://localhost:5080                 |
+| Scalar      | http://localhost:5080/scalar          |
+| OpenAPI     | http://localhost:5080/openapi/v1.json |
+
+## Testing and Quality Assurance
+
+### Backend Testing
 
 The API was manually tested using Bruno and Scalar.
 
 Tested functionality includes:
 
-- User and post management
+- User and post CRUD operations
 - Database persistence
+- Cascade deletion
 - Search and filtering
 - Combined query parameters
 - Daily and date range reports
 - Invalid request handling
 - Duplicate email handling
 - PostAdded event logging
-- CORS response headers
+- CORS configuration
+
+### Frontend Testing
+
+The frontend was manually tested in the browser.
+
+Tested functionality includes:
+
+- Navigation between pages
+- User profile management
+- Post management
+- Form validation
+- Search and category filters
+- Date range filters
+- Statistics and charts
+- Daily reports
+- API integration
+- Error handling
+- Custom 404 page
+
+### Build and Code Quality
+
+The frontend successfully passed the production build
+and ESLint checks.
+
+Run the production build:
+
+```bash
+cd BlogClient
+npm run build
+```
+
+Run ESLint:
+
+```bash
+npm run lint
+```
 
 ## Project Status
 
-Backend implementation completed.
+- [x] Project planning
+- [x] Backend development
+- [x] Database integration
+- [x] REST API implementation
+- [x] Validation and error handling
+- [x] Event-driven logging
+- [x] Search and filtering
+- [x] Reports and statistics
+- [x] UI/UX design
+- [x] Frontend development
+- [x] Full-stack integration
+- [x] Manual functional testing
+- [x] Frontend production build
+- [x] ESLint verification
+- [x] GitHub repository
 
-Frontend integration is planned as the next development stage.
+## Current Limitations
 
-This educational API does not currently implement
-authentication or authorization.
+This application was developed as an educational project.
+
+It does not currently implement authentication
+or authorization. User profiles are not authenticated accounts.
+
+The application is intended for local demonstration
+and learning purposes.
+
+Automated tests and production deployment
+are not included in the current version.
+
+## Future Improvements
+
+- Authentication and authorization
+- User roles and permissions
+- User avatars
+- Post images
+- Comments and reactions
+- Automated unit and integration tests
+- Docker configuration
+- CI/CD pipeline
+- Production deployment
 
 ## Author
 
-Olena Donchenko
+**Olena Donchenko**
 
-Software Engineering & AI Student
+UI/UX Designer & Software Engineering and AI Student
+
 WBS Coding School
 
+- UI/UX Design
+- Backend Development
+- Frontend Development
+- Full-Stack Integration
+
 GitHub: https://github.com/OlenaDonchenko
+
+---
+
+© 2026 DevNotes — Designed and developed by Olena Donchenko.
